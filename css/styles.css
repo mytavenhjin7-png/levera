@@ -615,7 +615,7 @@ html,body{overflow-x:clip}
 /* 360° turntable (StockX frames) */
 .spin{position:absolute;inset:0;z-index:5;background:#fff;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none}
 .spin.grab{cursor:grabbing}
-.pdp-frame .spin-img{position:absolute;inset:0;width:100%;height:100%;transform:scale(1.35);object-fit:contain!important;background:transparent;pointer-events:none;-webkit-user-drag:none}
+.pdp-frame .spin-img{position:absolute;inset:0;width:100%;height:100%;transform:scale(1.12);object-fit:contain!important;background:transparent;pointer-events:none;-webkit-user-drag:none}
 .spin-load{position:absolute;left:30%;right:30%;bottom:22px;height:2px;background:rgba(10,12,20,.08);border-radius:2px;overflow:hidden;transition:opacity .4s}
 .spin-load i{display:block;height:100%;width:0;background:#0b0b0c;transition:width .2s}
 .spin.ready .spin-load{opacity:0}
