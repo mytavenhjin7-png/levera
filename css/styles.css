@@ -630,3 +630,6 @@ html,body{overflow-x:clip}
 .spin-bar input{-webkit-appearance:none;appearance:none;width:min(240px,60%);height:2px;background:var(--ink);border-radius:2px;outline:none;cursor:pointer}
 .spin-bar input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.2)}
 .spin-bar input::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid var(--ink)}
+/* photo turntable (pieces without a StockX 360°): the photos cross-fade as you drag */
+.spin.soft .spin-img{opacity:0;transition:opacity .28s ease;transform:scale(1)}
+.spin.soft .spin-img.on{opacity:1}

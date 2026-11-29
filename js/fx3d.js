@@ -75,38 +75,48 @@
   /* ---------- 5. 360° turntable (StockX's 36 frames, listed in assets/spin.json by tools/stockx-360.mjs) ---------- */
   let SPIN = null;
   const N = 36, url = (b, n) => `https://images.stockx.com/360/${b}/Images/${b}/Lv2/img${String(n + 1).padStart(2, '0')}.jpg?fm=webp&w=1000&q=72`;
-  const tx = k => { const t = window.LV && LV.T ? LV.T() : {}; return t[k] || ({ sp_360: '360°', sp_photos: 'Зураг', sp_hint: 'Чирж эргүүлэх' })[k]; };
-  fetch('assets/spin.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : {})).then(j => { SPIN = j; mountSpin(); }).catch(() => {});
+  const tx = k => { const t = window.LV && LV.T ? LV.T() : {}; return t[k] || ({ sp_360: '360°', sp_photos: 'Зураг', sp_hint: 'Чирж эргүүлэх', sp_turn: 'Эргүүлэх' })[k]; };
+  fetch('assets/spin.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : {})).then(j => { SPIN = j; mountSpin(); }).catch(() => { SPIN = {}; mountSpin(); });
   new MutationObserver(() => mountSpin()).observe(document.body, { childList: true, subtree: true });
+  // two kinds: a real 360° (StockX's 36 frames) or, for everything else that has several photos, the same controls
+  // turning through the piece's own photos with a cross-fade. Fragrances keep their plain gallery.
   function mountSpin() {
-    const f = frame(); if (!f || !SPIN || f.dataset.spin) return;
-    const b = SPIN[id]; if (!b) return;
+    const f = frame(); if (!f || !SPIN || f.dataset.spin || !(window.LV && LV.byId && LV.byId.get(id))) return;
+    const b = SPIN[id], photos = [...f.querySelectorAll(':scope > img')].map(x => x.currentSrc || x.src);
+    if (!b && (isFrag() || photos.length < 3)) return;
     f.dataset.spin = '1';
+    const real = !!b, N = real ? 36 : photos.length, PX = real ? 9 : Math.max(40, Math.round(f.clientWidth / N / 1.2));
+    const src = n => (real ? url(b, n) : photos[n]);
     f.classList.remove('v3d'); f.querySelectorAll('.v3d-tag, .v3d-floor').forEach(x => x.remove());          // the turntable replaces the tilt view
-    f.insertAdjacentHTML('beforeend', '<div class="spin" aria-label="360°"><img class="spin-img" alt="" src="' + url(b, 0) + '" draggable="false"><div class="spin-load"><i></i></div>' +
+    f.insertAdjacentHTML('beforeend', '<div class="spin' + (real ? '' : ' soft') + '" aria-label="' + (real ? '360°' : tx('sp_turn')) + '">' +
+      (real ? '<img class="spin-img" alt="" src="' + src(0) + '" draggable="false">' : photos.map((u, n) => '<img class="spin-img' + (n ? '' : ' on') + '" alt="" src="' + u + '" draggable="false">').join('')) +
+      '<div class="spin-load"><i></i></div>' +
       '<span class="spin-hint" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 12a9 4 0 0 0 18 0"/><path d="M17 15l4-3-4-3"/></svg>' + tx('sp_hint') + '</span></div>' +
-      '<div class="spin-tog" role="group"><button type="button" data-spin="on" aria-pressed="true">' + tx('sp_360') + '</button><button type="button" data-spin="off" aria-pressed="false">' + tx('sp_photos') + '</button></div>');
+      '<div class="spin-tog" role="group"><button type="button" data-spin="on" aria-pressed="true">' + (real ? tx('sp_360') : tx('sp_turn')) + '</button><button type="button" data-spin="off" aria-pressed="false">' + tx('sp_photos') + '</button></div>');
     f.insertAdjacentHTML('afterend', '<div class="spin-bar"><input type="range" min="0" max="' + (N - 1) + '" value="0" step="1" aria-label="360°"></div>');
-    const box = f.querySelector('.spin'), img = box.querySelector('img'), bar = f.parentElement.querySelector('.spin-bar input'), load = box.querySelector('.spin-load i');
+    const box = f.querySelector('.spin'), layers = [...box.querySelectorAll('.spin-img')], img = layers[0], bar = f.parentElement.querySelector('.spin-bar input'), load = box.querySelector('.spin-load i');
     const frames = [], ok = []; let i = 0, touched = false, done = 0;
-    const show = n => { i = ((n % N) + N) % N; if (ok[i]) img.src = frames[i].src; bar.value = i; };
+    const show = n => {
+      i = ((n % N) + N) % N; bar.value = i;
+      if (real) { if (ok[i]) img.src = frames[i].src; } else layers.forEach((l, k) => l.classList.toggle('on', k === i));
+    };
     for (let n = 0; n < N; n++) {
       const im = new Image(); im.decoding = 'async';
       im.onload = () => { ok[n] = true; done++; load.style.width = (done / N * 100) + '%'; if (done === N) ready(); };
       im.onerror = () => { done++; if (done === N) ready(); };
-      im.src = url(b, n); frames[n] = im;
+      im.src = src(n); frames[n] = im;
     }
     // once every frame is in: one slow full turn so people see it moves, unless they already grabbed it
     function ready() {
       box.classList.add('ready');
       if (still || touched) return;
-      const t0 = performance.now(), dur = 2600;
+      const t0 = performance.now(), dur = real ? 2600 : 900 * N;
       const tick = t => { if (touched) return; const k = Math.min(1, (t - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; show(Math.round(e * N) % N); if (k < 1) requestAnimationFrame(tick); };
       requestAnimationFrame(tick);
     }
     let d = null;
     box.addEventListener('pointerdown', e => { touched = true; d = { x: e.clientX, i, moved: false }; box.setPointerCapture(e.pointerId); box.classList.add('grab'); box.querySelector('.spin-hint')?.remove(); });
-    box.addEventListener('pointermove', e => { if (!d) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 3) d.moved = true; show(d.i - Math.round(dx / 9)); });
+    box.addEventListener('pointermove', e => { if (!d) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 3) d.moved = true; show(d.i - Math.round(dx / PX)); });
     const end = () => { box.classList.remove('grab'); setTimeout(() => { d = null; }, 0); };
     box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
     box.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); }, true);                  // a drag is not a click (no lightbox)

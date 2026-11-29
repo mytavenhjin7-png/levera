@@ -3,7 +3,7 @@
 //   node tools/stockx-360.mjs --brand nike
 // The frames themselves stay on StockX's image server (images.stockx.com/360/<base>/Images/<base>/Lv2/img01…36.jpg);
 // the product page loads them on demand. A base is only kept when its name carries the model's words and the colour,
-// is not a kids' size run, and frames 1 and 36 both exist. DuckDuckGo rate-limits after a while (HTTP 202):
+// is not a kids' size run, and frames 1 and 36 both exist. Search: Bing images first, DuckDuckGo as backup (it rate-limits;
 // the run stops cleanly, saves what it found, and can simply be started again later.
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -30,6 +30,14 @@ async function ddg(q) {
   if (r.status === 202 || r.status === 403 || r.status === 429) throw new Error('limited');
   return ((await r.json()).results || []).map(x => x.image + ' ' + x.thumbnail);
 }
+// Bing image search: the result page carries each picture's address; StockX's image server names the product in it
+async function bing(q) {
+  const r = await fetch('https://www.bing.com/images/search?form=HDRSC2&q=' + encodeURIComponent(q), { headers: { 'User-Agent': UA, 'Accept-Language': 'en-US,en;q=0.9' }, signal: AbortSignal.timeout(20000) });
+  if (r.status === 429 || r.status === 403) throw new Error('limited');
+  const h = (await r.text()).replace(/&quot;/g, '"').replace(/\\\//g, '/');
+  return [...h.matchAll(/https?:\/\/images\.stockx\.com\/[^"&\s\\]+/g)].map(m => m[0]);
+}
+let ddgOk = true;
 const ok = async base => {
   for (const n of ['01', '36']) {
     const r = await fetch(`https://images.stockx.com/360/${base}/Images/${base}/Lv2/img${n}.jpg?w=60`, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(15000) }).catch(() => null);
@@ -44,7 +52,9 @@ try {
     done++;
     const model = norm(p.line).split(' ').filter(w => !STOP.has(w));
     const colour = norm(p.variant || p.name_en.split('—')[1]).split(' ').filter(w => w.length > 2 && !STOP.has(w));
-    const urls = await ddg(`stockx ${p.brand} ${p.line} ${p.variant || ''}`.trim());
+    const q = `stockx ${p.brand} ${p.line} ${p.variant || ''}`.trim();
+    let urls = await bing(q);
+    if (!urls.length && ddgOk) { try { urls = await ddg(q); } catch { ddgOk = false; } }   // DuckDuckGo as a second opinion until it rate-limits
     const bases = new Map();
     for (const u of urls) {
       const m = u.match(/images\.stockx\.com\/360\/([^/?]+)\//) || u.match(/images\.stockx\.com\/images\/([^/?]+?)(?:-Product[^./?]*)?\.(?:jpg|png|webp)/i);
