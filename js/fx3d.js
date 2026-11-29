@@ -83,7 +83,7 @@
   function mountSpin() {
     const f = frame(); if (!f || !SPIN || f.dataset.spin || !(window.LV && LV.byId && LV.byId.get(id))) return;
     const b = SPIN[id], photos = [...f.querySelectorAll(':scope > img')].map(x => x.currentSrc || x.src);
-    if (!b && (isFrag() || photos.length < 3)) return;
+    if (!b) return;                                    // only a real 360° set; other pieces keep the photo gallery with the 3D tilt
     f.dataset.spin = '1';
     const real = !!b, N = real ? 36 : photos.length, PX = real ? 9 : Math.max(40, Math.round(f.clientWidth / N / 1.2));
     const src = n => (real ? url(b, n) : photos[n]);

@@ -37,7 +37,7 @@ const MYSQL_SCHEMA = [
     id VARCHAR(160) PRIMARY KEY, brand_slug VARCHAR(80) NOT NULL, line VARCHAR(160), type VARCHAR(40), cat VARCHAR(40),
     name_en VARCHAR(255), name_mn VARCHAR(255), color_key VARCHAR(40), variant VARCHAR(160),
     cny DOUBLE NOT NULL, weight_kg DOUBLE NOT NULL, len_cm DOUBLE, wid_cm DOUBLE, hei_cm DOUBLE,
-    sizes TEXT, img VARCHAR(255), photo VARCHAR(255), photos TEXT, photo_src TEXT, render TEXT,
+    sizes TEXT, img VARCHAR(255), photo VARCHAR(600), photos TEXT, photo_src TEXT, render TEXT,
     dewu_spu VARCHAR(80), dewu_url VARCHAR(500), price_source VARCHAR(20) DEFAULT 'estimate',
     featured INT DEFAULT 0, active TINYINT DEFAULT 1, sort INT DEFAULT 0, cargo_mnt INT, price_mnt INT, list_mnt INT, discount_pct INT DEFAULT 0,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP, updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -184,6 +184,8 @@ async function connect() {
   // sale prices (added 2026-10-26)
   // stock_left: real pieces on hand, typed by the owner in admin; 1–5 shows "Сүүлийн N ширхэг" on the card
   if (!(await db.all("SHOW COLUMNS FROM products LIKE 'stock_left'")).length) await db.exec('ALTER TABLE products ADD COLUMN stock_left INT DEFAULT 0');
+  // photo addresses can be long (StockX image URLs with size/trim options): widen older tables
+  if ((await db.all("SHOW COLUMNS FROM products LIKE 'photo'"))[0]?.Type === 'varchar(255)') await db.exec('ALTER TABLE products MODIFY photo VARCHAR(600)');
   if (!(await db.all("SHOW COLUMNS FROM products LIKE 'discount_pct'")).length) await db.exec('ALTER TABLE products ADD COLUMN list_mnt INT AFTER price_mnt, ADD COLUMN discount_pct INT DEFAULT 0 AFTER list_mnt');
   // member ranks and gift cards (added 2026-11)
   if (!(await db.all("SHOW COLUMNS FROM orders LIKE 'kind'")).length) await db.exec("ALTER TABLE orders ADD COLUMN rank_off INT DEFAULT 0, ADD COLUMN gift_code VARCHAR(24) NULL, ADD COLUMN gift_used INT DEFAULT 0, ADD COLUMN kind VARCHAR(12) DEFAULT 'goods'");

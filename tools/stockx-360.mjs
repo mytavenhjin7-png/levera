@@ -1,4 +1,4 @@
-// LEVERA — find StockX's 360° turntable (36 frames) for each shoe and record it in assets/spin.json { "<product id>": "<StockX base>" }.
+// LEVERA — find StockX's 360° turntable (36 frames) for each piece (shoes first, then bags, clothing, accessories; not fragrances) and record it in assets/spin.json { "<product id>": "<StockX base>" }.
 //   node tools/stockx-360.mjs            → every active footwear piece not in spin.json yet
 //   node tools/stockx-360.mjs --brand nike
 // The frames themselves stay on StockX's image server (images.stockx.com/360/<base>/Images/<base>/Lv2/img01…36.jpg);
@@ -19,7 +19,7 @@ const STOP = new Set(['the', 'and', 'x', 'og', 'retro', 'wmns', 'womens', 'women
 const spin = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : {};
 const dbm = await import('../server/db.mjs'); await dbm.ready;
 const brandArg = process.argv.includes('--brand') ? process.argv[process.argv.indexOf('--brand') + 1] : null;
-const rows = await dbm.db.all("SELECT p.id, p.line, p.variant, p.name_en, b.name brand FROM products p JOIN brands b ON b.slug=p.brand_slug WHERE p.active=1 AND p.cat='footwear'" + (brandArg ? ' AND p.brand_slug=?' : ''), brandArg ? [brandArg] : []);
+const rows = await dbm.db.all("SELECT p.id, p.line, p.variant, p.name_en, b.name brand FROM products p JOIN brands b ON b.slug=p.brand_slug WHERE p.active=1 AND p.cat<>'fragrance'" + (brandArg ? ' AND p.brand_slug=?' : '') + " ORDER BY p.cat='footwear' DESC", brandArg ? [brandArg] : []);
 const todo = rows.filter(r => !(r.id in spin));
 console.log(todo.length, 'shoes to look up');
 

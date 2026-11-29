@@ -18,3 +18,4 @@ uploads/live/
 *.tmp.mjs
 
 .vercel
+data/notes-img/
