@@ -52,6 +52,18 @@ const STOP = new Set(['the', 'and', 'retro', 'og', 'low', 'high', 'mid', 'hi', '
 const spin = existsSync(SPIN) ? JSON.parse(readFileSync(SPIN, 'utf8')) : {};
 const used = new Set(Object.values(spin).filter(Boolean));
 
+let ddgOk = true;
+async function ddg(q) {
+  if (!ddgOk) return [];
+  try {
+    const h = await (await fetch('https://duckduckgo.com/?q=' + encodeURIComponent(q) + '&iax=images&ia=images', { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(15000) })).text();
+    const vqd = (h.match(/vqd=["']?([\d-]+)/) || [])[1]; if (!vqd) return [];
+    const r = await fetch('https://duckduckgo.com/i.js?l=us-en&o=json&f=,,,,,&p=1&q=' + encodeURIComponent(q) + '&vqd=' + vqd, { headers: { 'User-Agent': UA, Referer: 'https://duckduckgo.com/' }, signal: AbortSignal.timeout(15000) });
+    if (r.status !== 200) { ddgOk = false; console.log('  DuckDuckGo rate-limited; continue tomorrow'); return []; }
+    return ((await r.json()).results || []).map(x => x.image).map(u => (u.match(/images\.stockx\.com\/(?:360\/([^/?"&]+)\/|images\/([^/?"&]+?)(?:-Product[^./?"&]*)?\.(?:jpg|png|webp))/i) || []).slice(1).find(Boolean)).filter(Boolean);
+  } catch { return []; }
+}
+
 async function bing(q, first = 0) {
   const r = await fetch('https://www.bing.com/images/search?form=HDRSC2&first=' + first + '&q=' + encodeURIComponent(q), { headers: { 'User-Agent': UA, 'Accept-Language': 'en-US,en;q=0.9' }, signal: AbortSignal.timeout(20000) });
   const h = (await r.text()).replace(/&quot;/g, '"').replace(/\\\//g, '/');
@@ -75,10 +87,11 @@ for (const [brand, [prefixes, models]] of Object.entries(PLAN)) {
   const brandCny = median((await dbm.db.all("SELECT cny FROM products WHERE brand_slug=? AND cat='footwear'", [brand])).map(r => r.cny)) || 800;
   for (const m of models) {
     if (need <= 0) break;
+    if (process.env.MODELS && !new RegExp(process.env.MODELS, 'i').test(m)) continue;   // MODELS=<regex>: only these searches
     const run = m.endsWith('*'), model = m.replace(/\*$/, '');
     const mw = norm(model).split(' ').filter(w => !STOP.has(w));
     let bases = [];
-    try { bases = [...await bing('stockx ' + (brand === 'way-of-wade' ? 'Li-Ning' : brand.replace(/-/g, ' ')) + ' ' + model), ...await bing('stockx ' + model + ' sneaker', 35)]; } catch (e) { console.log('search failed', e.message); await wait(5000); continue; }
+    try { bases = [...await bing('stockx ' + (brand === 'way-of-wade' ? 'Li-Ning' : brand.replace(/-/g, ' ')) + ' ' + model), ...await bing('stockx ' + model + ' sneaker', 35)]; if (!bases.length) bases = await ddg('stockx ' + (brand === 'way-of-wade' ? 'Li-Ning' : brand.replace(/-/g, ' ')) + ' ' + model); } catch (e) { console.log('search failed', e.message); await wait(5000); continue; }
     const lineCny = median((await dbm.db.all('SELECT cny FROM products WHERE brand_slug=? AND line LIKE ?', [brand, '%' + model + '%'])).map(r => r.cny)) || brandCny;
     for (const base of [...new Set(bases)]) {
       if (need <= 0) break;

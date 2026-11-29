@@ -318,7 +318,7 @@ export async function seed({ force = false } = {}) {
 }
 
 /* ---------- reads ---------- */
-const PUBLIC_COLS = 'id, brand_slug, line, type, cat, name_en, name_mn, color_key, variant, cny, retail_usd, weight_kg, len_cm, wid_cm, hei_cm, sizes, img, photo, photos, featured, sort, cargo_mnt, price_mnt, list_mnt, discount_pct, stock_left, price_source, dewu_url';
+const PUBLIC_COLS = 'id, brand_slug, line, type, cat, name_en, name_mn, color_key, variant, cny, retail_usd, weight_kg, len_cm, wid_cm, hei_cm, sizes, img, photo, photos, featured, sort, cargo_mnt, price_mnt, list_mnt, discount_pct, stock_left, price_source, dewu_url, created_at';
 export const listProducts = (all = false) => db.all(`SELECT ${PUBLIC_COLS}, active FROM products ${all ? '' : 'WHERE active=1'} ORDER BY brand_slug, sort`);
 export const getProduct = id => db.get(`SELECT ${PUBLIC_COLS}, active, dewu_spu, render FROM products WHERE id=?`, [id]);
 export const listBrands = () => db.all('SELECT b.*, (SELECT COUNT(*) FROM products p WHERE p.brand_slug=b.slug AND p.active=1) AS count FROM brands b ORDER BY sort');

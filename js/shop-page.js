@@ -36,6 +36,7 @@
     if (s === 'low') out.sort((a, b) => a.price - b.price);
     else if (s === 'high') out.sort((a, b) => b.price - a.price);
     else if (s === 'name') out.sort((a, b) => (a.brand + LV.nm(a)).localeCompare(b.brand + LV.nm(b)));
+    else if (s === 'new') out.sort((a, b) => ((a.nw == null ? 99 : a.nw) - (b.nw == null ? 99 : b.nw)) || ((b.feat || 0) - (a.feat || 0)));
     else if (s === 'best') out.sort((a, b) => ((b.sold || 0) - (a.sold || 0)) || ((b.rv ? b.rv[1] : 0) - (a.rv ? a.rv[1] : 0)) || (b.feat - a.feat));
     else if (st.sale) out.sort((a, b) => (b.off - a.off) || (a.price - b.price));   // biggest discount first
     else if (!st.q) {
@@ -67,7 +68,7 @@
       '<label><span class="mono">' + t.pr_max + '</span><input name="max" inputmode="numeric" placeholder="∞" value="' + (st.max ? st.max.toLocaleString('en-US') : '') + '"></label><button type="submit" class="btn-s">' + t.pr_go + '</button></form>' +
       radio('price', '', t.price_any, cnt('price', () => true), st.price === '' && !st.min && !st.max) + PRICES.map((r, i) => radio('price', String(i), t['pr_' + (i + 1)], cnt('price', p => inPrice(p, i)), st.price === String(i) && !st.min && !st.max)).join('');
     $('#fBrand').innerHTML = radio('brand', '', t.all_brands, cnt('brand', () => true), !st.brand) + LV.brands.map(br => radio('brand', br.slug, br.name, cnt('brand', p => p.b === br.slug), st.brand === br.slug)).join('');
-    $('#sort').innerHTML = ['feat', 'best', 'low', 'high', 'name'].map(k => '<option value="' + k + '"' + (st.sort === k ? ' selected' : '') + '>' + t['sort_' + k] + '</option>').join('');
+    $('#sort').innerHTML = ['feat', 'new', 'best', 'low', 'high', 'name'].map(k => '<option value="' + k + '"' + (st.sort === k ? ' selected' : '') + '>' + t['sort_' + k] + '</option>').join('');
   }
   function renderRail() {
     const t = T();

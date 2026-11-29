@@ -60,7 +60,7 @@
       '<div class="frame">' +
         '<span class="ph"><b>' + esc(initials(p.brand)) + '</b></span>' +
         '<a class="frame-link" href="' + LV.url(p) + '" tabindex="-1" aria-hidden="true"><img loading="' + (i < 8 ? 'eager' : 'lazy') + '" decoding="async" alt="" src="' + esc(p.img) + '" onload="this.classList.add(\'ready\')"></a>' +
-        (p.off ? '<span class="tag sale">−' + p.off + '%</span>' : (LV.fame && LV.fame(p) < 999) ? '<span class="tag hot">' + t.hot + '</span>' : '') +
+        (p.off ? '<span class="tag sale">−' + p.off + '%</span>' : (LV.fame && LV.fame(p) < 999) ? '<span class="tag hot">' + t.hot + '</span>' : p.nw != null && p.nw < 2 ? '<span class="tag new">' + (t.nw_tag || 'New') + '</span>' : '') +
         '<button type="button" class="fav" data-fav="' + esc(p.id) + '" aria-pressed="' + !!(LV.isSaved && LV.isSaved(p.id)) + '" aria-label="' + esc(t.fav_add || 'Save') + '"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.6 4.5 7.1 4.5c2 0 3.6 1.1 4.9 2.8 1.3-1.7 2.9-2.8 4.9-2.8 3.5 0 5.7 3.5 4.4 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg></button>' +
         (p.left ? '<span class="left-banner">' + LV.fill(t.left_n || 'Last {n} left', { n: p.left }) + '</span>' : '') +
         '<span class="eta">' + t.days + '</span>' +
@@ -180,6 +180,24 @@
   }
   function setQ(i, q) { const it = bag[i]; if (!it) return; it.q = Math.max(0, Math.min(9, q)); bag = bag.filter(x => x.q > 0); save(); renderBag(); }
   function bump() { const c = $('#bagCount'); if (!c) return; c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
+  // "goes with it": up to two small add-ons for what's in the bag (outerwear → hat/gloves, boots → hat, sneakers → a scent)
+  function pairUp() {
+    const inBag = new Set(bag.map(x => x.id)), types = new Set(bag.map(x => (LV.byId.get(x.id) || {}).type));
+    const want = types.has('puffer') || types.has('coat') ? ['beanie', 'gloves'] : types.has('boot') ? ['beanie', 'gloves'] : types.has('sneaker') || types.has('runner') ? ['perfume'] : [];
+    const picks = [];
+    for (const w of want) {
+      // same brand as the bag first (a Canada Goose parka gets a Canada Goose toque), then the best-known, then the cheapest
+      const brands = new Set(bag.map(x => (LV.byId.get(x.id) || {}).b));
+      const c = LV.products.filter(p => p.type === w && !inBag.has(p.id) && p.img && p.price).sort((a, b) => (brands.has(b.b) - brands.has(a.b)) || (b.feat || 0) - (a.feat || 0) || a.price - b.price);
+      const p = w === 'perfume' ? (c.find(p => LV.fame && LV.fame(p) < 10) || c[0]) : c[0];
+      if (p && !picks.includes(p)) picks.push(p);
+    }
+    if (!picks.length) return '';
+    const t = T();
+    return '<div class="d-pair"><div class="d-pair-k">' + esc(t.pair_k || 'Goes with it') + '</div>' + picks.slice(0, 2).map(p =>
+      '<div class="d-pair-i"><img alt="" src="' + esc(p.img) + '"><div><span>' + esc(p.brand) + '</span><b>' + esc(LV.nm(p)) + '</b><em>' + money(p.price) + '</em></div>' +
+      (p.sizes.length > 1 ? '<a class="d-pair-add" href="' + LV.url(p) + '">' + esc(t.p_size) + ' →</a>' : '<button type="button" class="d-pair-add" data-add="' + esc(p.id) + '">+ ' + esc(t.quick) + '</button>') + '</div>').join('') + '</div>';
+  }
   function renderBag() {
     const t = T(), n = count();
     const bc = $('#bagCount'); if (bc) bc.textContent = n;
@@ -197,7 +215,7 @@
           '<div class="d-qty" role="group" aria-label="' + t.b_qty + '"><button type="button" data-dec="' + i + '" aria-label="−">−</button><span>' + x.q + '</span><button type="button" data-inc="' + i + '" aria-label="+">+</button></div>' +
           '<button type="button" class="d-rm" data-rm="' + i + '">' + t.b_rm + '</button></div>' +
           '<div class="d-price">' + money(p.price * x.q) + '</div></div>';
-      }).join('');
+      }).join('') + pairUp();
     }
     $('#bTotal').textContent = money(total());
     $('#bNote').textContent = t.b_note;

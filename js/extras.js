@@ -73,6 +73,10 @@
     for (const p of winter) { perBrand[p.b] = (perBrand[p.b] || 0) + 1; if (p.b === 'columbia' || perBrand[p.b] <= 3) pickWinter.push(p); }
     // the best-known fragrances, one bottle per scent line
     const fSeen = new Set(), fragRail = ps.filter(p => p.cat === 'fragrance' && LV.fame(p) < 999).sort((x, y) => LV.fame(x) - LV.fame(y)).filter(p => { const k = LV.fame(p); if (fSeen.has(k)) return false; fSeen.add(k); return true; });
+    // new arrivals (added in the last 4 days): newest first, one per brand per round so no brand floods the row
+    const fresh = ps.filter(p => p.nw != null && p.img).sort((a, b) => a.nw - b.nw), nb = new Map();
+    fresh.forEach(p => { if (!nb.has(p.b)) nb.set(p.b, []); nb.get(p.b).push(p); });
+    const newRail = []; for (let r = 0; newRail.length < 16 && r < 20; r++) for (const l of nb.values()) if (l[r] && newRail.length < 16) newRail.push(l[r]);
     const seen = seenList();
     // best sellers from real paid orders; until enough pieces have sold, an honestly-named featured pick
     const sold = ps.filter(p => p.sold > 0).sort((a, b) => b.sold - a.sold);
@@ -95,6 +99,7 @@
       (sold.length >= 4 ? rail('bestRail', t.best_k, t.best_h, sold.slice(0, 16), 'shop.html?sort=best', t.best_all) : '') +
       rail('winterRail', t.win_k, t.win_h, pickWinter.slice(0, 16), 'shop.html?type=puffer', t.win_all) +
       (fragRail.length >= 6 ? rail('fragRail', t.fr_k, t.fr_h, fragRail.slice(0, 16), 'shop.html?cat=fragrance', t.fr_all) : '') +
+      (newRail.length >= 6 ? rail('newRail', t.nw_k, t.nw_h, newRail, 'shop.html?sort=new', t.nw_all) : '') +
       rail('sigRail', t.sig_k, t.sig_h, sig.slice(0, 12), 'shop.html?brand=nike&cat=footwear', t.sig_all) +
       (seen.length >= 2 ? rail('seenRail', t.seen_k, t.seen_h, seen.slice(0, 12)) : ''));
     syncSaved();
@@ -105,6 +110,14 @@
     const seen = seenList(pid);
     const old = $('#seenRail'); if (old) old.remove();
     if (seen.length) rel.insertAdjacentHTML('afterend', rail('seenRail', T().seen_k, T().seen_h, seen.slice(0, 12)));
+    // similar pieces from OTHER brands: same type, closest price first (the brand's own range is already above)
+    const p = LV.byId.get(pid), oldSim = $('#simRail'); if (oldSim) oldSim.remove();
+    if (p && p.price) {
+      const seenModel = new Set(), sim = LV.products.filter(x => x.b !== p.b && x.type === p.type && x.price && x.img)
+        .sort((a, b) => Math.abs(Math.log(a.price / p.price)) - Math.abs(Math.log(b.price / p.price)))
+        .filter(x => { const k = x.b + (x.line || ''); if (seenModel.has(k)) return false; seenModel.add(k); return true; }).slice(0, 12);
+      if (sim.length >= 4) rel.insertAdjacentHTML('afterend', rail('simRail', T().sim_k, T().sim_h, sim));
+    }
     LV.markSeen(pid);
     syncSaved();
   }

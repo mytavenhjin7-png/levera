@@ -44,8 +44,17 @@ const FAMILY_BG = { fresh: '#E6EDF1', citrus: '#F5EED8', aquatic: '#DFECF1', aro
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 // lab-made notes have chemistry drawings for pictures: show their natural relative instead (null = skip to the next note)
-const ALIAS = { 'white musk': 'musk', 'virginia cedar': 'cedar', cedarwood: 'cedar', 'woody notes': 'woody notes', 'sea notes': 'sea foam', 'marine notes': 'sea foam', 'aquatic notes': 'sea foam', spices: 'indian spices', 'calabrian bergamot': 'bergamot', ambroxan: 'ambergris', ambroxide: 'ambergris', ambrox: 'ambergris', 'iso e super': 'cedar', cashmeran: 'woody notes', 'cashmere wood': 'woody notes', calone: 'sea foam', hedione: 'jasmine', aldehydes: null, 'clearwood': 'patchouli', 'norlimbanol': 'cedar', 'javanol': 'sandalwood', 'helional': 'sea foam', 'ambrocenide': 'ambergris', 'cetalox': 'ambergris', 'fruity notes': 'peach', 'floral notes': 'rose', 'spicy notes': 'indian spices', 'green notes': 'green notes', 'musk': 'musk' };
+const ALIAS = { 'white musk': 'musk', 'virginia cedar': 'cedar', cedarwood: 'cedar', 'woody notes': 'woody notes', 'sea notes': 'sea foam', 'marine notes': 'sea foam', 'aquatic notes': 'sea foam', spices: 'indian spices', 'calabrian bergamot': 'bergamot', ambroxan: 'ambergris', ambroxide: 'ambergris', ambrox: 'ambergris', 'iso e super': 'cedar', cashmeran: 'woody notes', 'cashmere wood': 'woody notes', calone: 'sea foam', hedione: 'jasmine', aldehydes: null, aquozone: 'sea foam', 'aquatic accord': 'sea foam', ozonic: 'sea foam', 'ozonic notes': 'sea foam', 'marine accord': 'sea foam', akigalawood: 'patchouli', ambrofix: 'ambergris', 'ambermax': 'ambergris', 'cashmeran wood': 'woody notes', 'iso e super®': 'cedar', 'evernyl': 'oakmoss', 'sylkolide': 'musk', 'habanolide': 'musk', 'muscenone': 'musk', 'serenolide': 'musk', 'paradisone': 'jasmine', 'pink pepper accord': 'pink pepper', 'clearwood': 'patchouli', 'norlimbanol': 'cedar', 'javanol': 'sandalwood', 'helional': 'sea foam', 'ambrocenide': 'ambergris', 'cetalox': 'ambergris', 'fruity notes': 'peach', 'floral notes': 'rose', 'spicy notes': 'indian spices', 'green notes': 'green notes', 'musk': 'musk' };
 const noteId = n => { const k = n.toLowerCase().trim(); if (k in ALIAS && ALIAS[k] === null) return null; const a = ALIAS[k] || k; return NOTE_IDS[a] || NOTE_IDS[a.replace(/s$/, '')] || NOTE_IDS[a.split(' ').slice(-1)[0]] || null; };
+// lab-made notes come with a chemistry drawing instead of a photo: mostly white, almost no colour → skip them
+const DIAG = new Map();
+async function isDiagram(file) {
+  if (DIAG.has(file)) return DIAG.get(file);
+  const { data, info } = await sharp(file).resize(64, 64, { fit: 'fill' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  let white = 0, colour = 0; const n = info.width * info.height;
+  for (let i = 0; i < data.length; i += 3) { const r = data[i], g = data[i + 1], b = data[i + 2]; if (r > 225 && g > 225 && b > 225) white++; else if (Math.max(r, g, b) - Math.min(r, g, b) > 30) colour++; }
+  const v = white / n > 0.72 && colour / n < 0.06; DIAG.set(file, v); return v;
+}
 async function notePhoto(id) {
   const f = join(CACHE, id + '.jpg');
   if (!existsSync(f)) {
@@ -148,7 +157,7 @@ for (const p of rows) {
       : pf && (pf.top.length + pf.mid.length + pf.base.length) ? [pf.top, pf.mid, pf.base] : null;
     if (tiers) {
       const picks = [];
-      for (let t = 0; t < 3; t++) for (const n of tiers[t]) { const id = noteId(n); if (!id) continue; const file = await notePhoto(id); if (file) { picks.push({ tier: t, name: n, file }); break; } }
+      for (let t = 0; t < 3; t++) for (const n of tiers[t]) { const id = noteId(n); if (!id) continue; const file = await notePhoto(id); if (file && !(await isDiagram(file))) { picks.push({ tier: t, name: n, file }); break; } }
       if (picks.length >= 2) { writeFileSync(join(dir, 'notes.webp'), await notesCard(p, bottle, fam, picks)); third = 'uploads/products/' + p.id + '/notes.webp?v=' + v; withNotes++; }
     }
     if (!third && keep[1]) third = rel(keep[1]);

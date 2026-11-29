@@ -656,3 +656,14 @@ html,body{overflow-x:clip}
 .co-steps li + li::before{content:'';width:26px;height:1px;background:var(--line);margin-right:2px}
 .gg-k,.gg-h{position:relative;z-index:1}
 .gg-tile::after{content:'';position:absolute;left:0;right:0;bottom:0;height:34%;background:#fff;z-index:0}
+.tag.new{background:#E7D9B5;color:#0b0b0c}
+/* bag drawer: goes-with suggestions */
+.d-pair{margin-top:18px;padding-top:16px;border-top:1px dashed var(--line)}
+.d-pair-k{font:700 11px/1 var(--body);letter-spacing:.18em;text-transform:uppercase;color:#8A6A3B;margin-bottom:10px}
+.d-pair-i{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;padding:8px 0}
+.d-pair-i img{width:56px;height:56px;object-fit:contain;background:#fff;border-radius:10px}
+.d-pair-i span{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.d-pair-i b{display:block;font:500 13px/1.3 var(--body);margin:2px 0}
+.d-pair-i em{font-style:normal;font-size:13px;color:var(--mute)}
+.d-pair-add{border:1px solid var(--ink);background:none;color:var(--ink);border-radius:999px;padding:7px 12px;font:600 11px/1 var(--body);letter-spacing:.08em;cursor:pointer;text-decoration:none;white-space:nowrap}
+.d-pair-add:hover{background:var(--ink);color:var(--bg)}

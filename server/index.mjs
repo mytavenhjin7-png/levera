@@ -58,6 +58,8 @@ function compact(p, rv, full = false) {
   // on sale: the real (lower) price is p.price_mnt; was = the normal price it came down from
   if (p.discount_pct > 0 && p.list_mnt > p.price_mnt) { out.off = p.discount_pct; out.was = p.list_mnt; }
   if (p.stock_left > 0 && p.stock_left <= 5) out.left = p.stock_left;
+  // new arrivals: added in the last 4 days (days since, so the homepage can show the newest first)
+  if (p.created_at) { const d = Math.floor((Date.now() - new Date(p.created_at).getTime()) / 864e5); if (d >= 0 && d < 4) out.nw = d; }
   return out;
 }
 async function ratingMap() {

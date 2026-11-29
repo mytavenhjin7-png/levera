@@ -204,7 +204,7 @@
     box().innerHTML = '<section class="sq-res sq-in">' +
       '<div class="sq-res-head"><div class="eyebrow">' + L('Таны үнэр', 'Your scent') + '</div><button type="button" class="link" data-sq="again">' + L('Дахин эхлэх', 'Retake') + ' ↺</button></div>' +
       '<div class="sq-hero">' +
-        '<a class="sq-photo" href="' + LV.url(p) + '"><img src="' + esc(p.img) + '" alt="' + esc(LV.base(p)) + '"></a>' +
+        '<a class="sq-photo" href="' + LV.url(p) + '"><img src="' + esc(p.img) + '" alt="' + esc(LV.base(p)) + '" data-sq-notes="' + esc(p.id) + '"></a>' +
         '<div class="sq-info">' +
           '<div class="sq-match">' + ring(m) + '<div><b>' + m + '%</b><span class="mono">' + L('тохирол', 'match') + '</span></div></div>' +
           '<p class="sq-brand">' + esc(p.brand) + '</p><h1 class="sq-name">' + esc(LV.base(p)) + '</h1>' +
@@ -225,6 +225,15 @@
         return '<a class="sq-alt-card" href="' + LV.url(q) + '"><img src="' + esc(q.img) + '" alt="" loading="lazy"><div><span class="mono">' + pct(a.s) + '% ' + L('тохирол', 'match') + '</span><p class="sq-brand">' + esc(q.brand) + '</p><p class="sq-alt-name">' + esc(LV.base(q)) + '</p><p class="sq-alt-why">' + why.replace(/<[^>]+>/g, '') + '</p><span class="sq-alt-price">' + money(q.price) + '</span></div></a>';
       }).join('') + '</div></div>' : '') +
       '</section>';
+    // the reveal: show the scent's notes picture (the bottle among its ingredients) when it has one
+    notesPic();
+  }
+  let GAL = null;
+  async function notesPic() {
+    const im = box().querySelector('[data-sq-notes]'); if (!im) return;
+    try { GAL = GAL || await (await fetch('assets/gallery.json')).json(); } catch (e) { return; }
+    const g = GAL[im.dataset.sqNotes] || [], n = g.find(u => /notes\.webp/.test(u));
+    if (n && document.contains(im)) { im.src = n; im.closest('.sq-photo').classList.add('has-notes'); }
   }
   function draw() { if (!box() || !LV.products) return; if (st.step < 0) intro(); else if (st.step < Q.length) question(); else result(); }
 
