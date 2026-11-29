@@ -587,3 +587,27 @@ html.m-menu-on{overflow:hidden}
 .co-terms{margin:12px 0 0;font-size:13px;line-height:1.5;color:var(--mute)}
 .co-terms a{color:inherit;text-decoration:underline}
 html,body{overflow-x:clip}
+
+/* ---------- depth & motion (js/fx3d.js) ---------- */
+/* product cards: 3D tilt with a light glare that follows the pointer */
+.card .frame{transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s}
+.card.tilt .frame{transform:perspective(900px) rotateX(var(--rx,0)) rotateY(var(--ry,0)) translateZ(0);transition:transform .12s linear,box-shadow .3s;box-shadow:0 30px 60px -30px rgba(10,12,20,.45)}
+.card .frame::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(520px circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.38),transparent 42%);mix-blend-mode:soft-light;z-index:3}
+.card.tilt .frame::after{opacity:1}
+.card.tilt .frame img{transform:translateZ(40px) scale(1.04)}
+.card .frame img{transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+/* buttons: glow under the pointer */
+.btn,.bc-pill,.d-pay{background-image:radial-gradient(140px circle at var(--mx,-300px) var(--my,-300px),rgba(255,255,255,.22),transparent 65%)}
+/* brand band: logo floats against the cover */
+.bc-in{translate:var(--px,0) var(--py,0);transition:translate .6s cubic-bezier(.2,.7,.2,1)}
+.bc-cover{translate:calc(var(--px,0px) * -1.4) calc(var(--py,0px) * -1.4);transition:translate .8s cubic-bezier(.2,.7,.2,1)}
+/* product page 3D view */
+#gFrame.v3d{perspective:1100px;cursor:grab;touch-action:pan-y}
+#gFrame.v3d.grab{cursor:grabbing}
+#gFrame.v3d > img{transform:rotateX(var(--rx,0)) rotateY(var(--ry,0)) translateZ(30px);transition:transform .35s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d;will-change:transform;user-select:none;-webkit-user-drag:none}
+.v3d-floor{position:absolute;left:18%;right:18%;bottom:7%;height:7%;border-radius:50%;background:radial-gradient(closest-side,rgba(10,12,20,.28),transparent);filter:blur(6px);transform:translateX(calc(var(--ry,0deg) / 1deg * -1.2px)) scaleX(calc(1 - var(--ry,0deg) / 1deg * .008));pointer-events:none;z-index:0;transition:transform .35s}
+#gFrame.v3d{background:radial-gradient(120% 90% at 50% 40%,#f6f4f0,#e4e0d8)}
+#gFrame.v3d > img{z-index:1;inset:7% 9% 11%;width:82%;height:82%;border-radius:18px;box-shadow:0 40px 70px -30px rgba(10,12,20,.45),0 2px 0 rgba(255,255,255,.6) inset}
+.v3d-tag{position:absolute;left:16px;top:16px;z-index:4;display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;background:rgba(11,11,12,.78);color:#EDE8DE;font:600 11px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;backdrop-filter:blur(8px);pointer-events:none;animation:v3dHint 2.6s ease-in-out 1s 2}
+@keyframes v3dHint{50%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.card.tilt .frame,.card.tilt .frame img,#gFrame.v3d > img{transform:none}.v3d-tag{animation:none}}
