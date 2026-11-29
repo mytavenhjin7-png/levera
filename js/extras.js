@@ -80,6 +80,16 @@
     // first thing on the page: what people in Mongolia buy most (winter outerwear, Oakley, Timberland, UGG, the big scents)
     const mnFav = MN_FAV.map(id => LV.byId.get(id)).filter(Boolean);
     if (mnFav.length >= 6) edit.insertAdjacentHTML('beforebegin', rail('mnRail', t.mn_k, t.mn_h, mnFav, 'shop.html', t.mn_all));
+    // gift guide: four ready-made starting points instead of 2,000 products (fewer choices, faster decisions)
+    const pick = f => ps.filter(f).sort((a, b) => (b.feat || 0) - (a.feat || 0))[0];
+    const tiles = [
+      { k: t.gg1, h: t.gg1h, href: 'shop.html?max=300000', p: pick(p => p.price <= 300000 && p.cat !== 'fragrance' && p.img) },
+      { k: t.gg2, h: t.gg2h, href: 'shop.html?cat=fragrance', p: LV.byId.get('dior-sauvage-edt-100-ml') || pick(p => p.cat === 'fragrance') },
+      { k: t.gg3, h: t.gg3h, href: document.querySelector('a[href="winter.html"]') ? 'winter.html' : 'shop.html?type=puffer', p: LV.byId.get('canada-goose-expedition-parka-black') || pick(p => p.type === 'puffer') },
+      { k: t.gg4, h: t.gg4h, href: 'shop.html?cat=footwear', p: LV.byId.get('nike-kobe-6-protro-grinch') || pick(p => p.cat === 'footwear') }
+    ].filter(x => x.p);
+    if (tiles.length === 4) edit.insertAdjacentHTML('beforebegin', '<section class="block gguide" id="giftGuide"><div class="wrap"><div class="sec-head"><div><div class="eyebrow">' + esc(t.gg_k) + '</div><h2>' + t.gg_h + '</h2></div></div>' +
+      '<div class="gg-grid">' + tiles.map(x => '<a class="gg-tile" href="' + x.href + '"><span class="gg-img"><img src="' + esc(x.p.img) + '" alt="" loading="lazy"></span><span class="gg-k">' + esc(x.k) + '</span><span class="gg-h">' + x.h + ' <b aria-hidden="true">→</b></span></a>').join('') + '</div></div></section>');
     edit.insertAdjacentHTML('afterend',
       // best sellers only from real paid orders; no stand-in section before that
       (sold.length >= 4 ? rail('bestRail', t.best_k, t.best_h, sold.slice(0, 16), 'shop.html?sort=best', t.best_all) : '') +

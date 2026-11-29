@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>−40°C Өвлийн цуглуулга — LEVERA</title>
+<meta name="description" content="−40°C-д бэлэн: Canada Goose, Moncler, The North Face, Arc’teryx, Columbia парк, өдөн куртка, өвлийн гутал. Карго, хүргэлт үнэд багтсан.">
+<meta name="theme-color" content="#EFEDE8">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<!-- seo -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LEVERA">
+<meta property="og:title" content="LEVERA — Пүүз, сүрчиг, хувцас · Улаанбаатар">
+<meta property="og:description" content="LEVERA — Улаанбаатар дахь олон брэндийн онлайн дэлгүүр. Nike Kobe, Way of Wade, Dior Sauvage, YSL, Lattafa ба 80 брэнд. Карго, хүргэлт үнэд багтсан, QPay төлбөр, 7–14 хоногт хүргэлт.">
+<meta property="og:image" content="https://levera-mn.web.app/assets/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://levera-mn.web.app/winter.html">
+<meta property="og:locale" content="mn_MN">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="LEVERA">
+<!-- /seo -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Archivo:wght@400;500;600;700&family=Manrope:wght@300;400;500;600&family=Cinzel:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/shop.css">
+<link rel="stylesheet" href="css/scent.css">
+<link rel="stylesheet" href="css/boost.css">
+</head>
+<body class="sub">
+<header class="nav solid" id="nav">
+  <nav class="nav-links" aria-label="Primary">
+    <a href="shop.html" data-i18n="nav_shop">Дэлгүүр</a>
+    <a href="index.html#houses" data-i18n="nav_brands">Брэндүүд</a>
+    <a href="index.html#track" data-i18n="nav_price">Бараагаа хянах</a>
+    <a href="shop.html?sale=1" data-i18n="nav_sale">Хямдрал</a>
+    <a href="reviews.html" data-i18n="nav_reviews">Сэтгэгдэл</a>
+  </nav>
+  <a href="index.html" class="logo" aria-label="LEVERA home">LEVERA</a>
+  <div class="nav-right">
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" id="l-mn" aria-pressed="true"><span>MN</span></button>
+      <button type="button" id="l-en" aria-pressed="false"><span>EN</span></button>
+    </div>
+    <button class="icon-btn" type="button" id="openSearch" aria-label="Search" aria-haspopup="dialog" aria-keyshortcuts="Control+K"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+    <button class="icon-btn" type="button" id="openBag" aria-label="Bag" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="count" id="bagCount">0</span></button>
+  </div>
+</header>
+
+<main class="page" id="winterPage">
+  <section class="wn-hero">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow" data-wn="k">−40°C · Өвлийн цуглуулга</div>
+        <h1 data-wn-html="h">Улаанбаатарын <em>өвөлд</em> бэлэн</h1>
+        <p data-wn="p"></p>
+        <a class="btn light" href="#wnGrid"><span data-wn="shop">Цуглуулга үзэх</span><span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="wn-now" aria-live="polite"><span class="mono" data-wn="now">Улаанбаатар одоо</span><b id="wnTemp">—</b><span id="wnFeel"></span></div>
+    </div>
+    <div class="bx-snow" aria-hidden="true"></div>
+  </section>
+
+  <section class="wrap" aria-labelledby="wnH2">
+    <div class="wn-bar">
+      <h2 id="wnH2" class="sr-only">Products</h2>
+      <div class="wn-tiers" role="group" aria-label="Warmth" id="wnTiers"></div>
+      <label class="sort"><span class="mono" data-wn="sort">Эрэмбэлэх</span><select id="wnSort"></select></label>
+    </div>
+    <p class="mono" id="wnCount" role="status" aria-live="polite"></p>
+    <div class="grid" id="wnGrid"></div>
+    <div class="more-row"><button type="button" class="btn ink" id="wnMore"><span data-wn="more">Цааш үзэх</span></button></div>
+    <p class="mono" style="opacity:.6;margin-top:14px" data-wn="note"></p>
+
+    <div class="wn-layers" id="wnLayers"></div>
+
+    <div class="wn-faq" id="wnFaq"></div>
+  </section>
+</main>
+
+<footer class="mini-foot">
+  <div class="wrap">
+    <a href="index.html" class="mf-logo">LEVERA</a>
+    <nav aria-label="Footer"><a href="shop.html" data-i18n="nav_shop">Дэлгүүр</a><a href="index.html#how" data-i18n="f1">Хүргэлт</a><a href="index.html#policy" data-i18n="f2">Буцаалтын бодлого</a><a href="index.html?order=#track" data-i18n="f3">Захиалга хянах</a><a href="index.html#concierge" data-i18n="f4">Холбоо барих</a><a href="privacy.html" data-i18n="f6">Privacy Policy</a><a href="terms.html" data-i18n="f7">Terms of Service</a></nav>
+    <span class="mono">9993 5918 · 9022 060</span>
+    <span class="mono">© 2026 LEVERA</span>
+  </div>
+</footer>
+
+<script src="js/config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/store.js"></script>
+<script src="js/fx3d.js" defer></script>
+<script src="js/extras.js"></script>
+<script src="js/account.js"></script>
+<script src="js/logos.js"></script>
+<script src="js/boost.js"></script>
+<script src="js/winter.js"></script>
+<script src="js/chat.js"></script>
+<script src="js/consent.js" defer></script>
+</body>
+</html>

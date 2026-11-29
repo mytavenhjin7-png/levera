@@ -89,6 +89,7 @@ export const TYPES = {
   sunglasses:{ cat:'accessories', w:0.4, box:[20,10,8],  kind:'glasses',  sizes:'one', en:'Sunglasses', mn:'Нарны шил' },
   cap:       { cat:'accessories', w:0.3, box:[30,22,15], kind:'cap',      sizes:'one', en:'Cap', mn:'Малгай' },
   beanie:    { cat:'accessories', w:0.2, box:[22,18,6],  kind:'beanie',   sizes:'one', en:'Beanie', mn:'Сүлжмэл малгай' },
+  gloves:    { cat:'accessories', w:0.3, box:[26,16,6],  kind:'beanie',   sizes:'alpha', en:'Gloves', mn:'Бээлий' },
   scarf:     { cat:'accessories', w:0.4, box:[30,25,6],  kind:'fold', fold:'scarf', tex:'wool', sizes:'one', en:'Scarf', mn:'Ороолт' },
   bracelet:  { cat:'accessories', w:0.3, box:[12,12,8],  kind:'bangle',   sizes:'wrist', en:'Bracelet', mn:'Бугуйвч' },
   ring:      { cat:'accessories', w:0.2, box:[10,10,8],  kind:'ring',     sizes:'ring', en:'Ring', mn:'Бөгж' },

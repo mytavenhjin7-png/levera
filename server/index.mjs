@@ -741,7 +741,7 @@ export async function handle(req, res) {
     if (path === '/sitemap.xml') {
       await catalog();
       const base = (process.env.PUBLIC_URL || 'http://localhost:' + PORT).replace(/\/$/, '');
-      const urls = ['/', '/shop.html', '/shop.html?sale=1', '/reviews.html', ...brandList.map(b => '/shop.html?brand=' + b.slug), ...catalogList.map(p => '/product.html?id=' + encodeURIComponent(p.id))];
+      const urls = ['/', '/shop.html', '/shop.html?sale=1', '/reviews.html', '/winter.html', ...brandList.map(b => '/shop.html?brand=' + b.slug), ...catalogList.map(p => '/product.html?id=' + encodeURIComponent(p.id))];
       res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
       return res.end('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls.map(u => '<url><loc>' + base + u.replace(/&/g, '&amp;') + '</loc></url>').join('') + '</urlset>');
     }

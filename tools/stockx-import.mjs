@@ -21,7 +21,7 @@ const TOKEN = existsSync(tokF) ? readFileSync(tokF, 'utf8').trim() : readFileSyn
 
 // brand → [StockX name prefix(es), searches (model names; running models marked with *)]
 const PLAN = {
-  nike: [['Nike-', 'Air-Jordan-', 'Jordan-'], ['Kobe 6 Protro', 'Kobe 5 Protro', 'Kobe 8 Protro', 'Kobe 4 Protro', 'Kobe 3 Protro', 'LeBron 22', 'LeBron 21', 'KD 18', 'Book 1', 'Book 2', 'Ja 2', 'Sabrina 2', 'GT Cut 3', 'Air Force 1 Low', 'Dunk Low', 'Air Max 1', 'Air Max 90', 'Air Max 95', 'Air Max Plus', 'Vomero 5', 'P-6000', 'Cortez', 'Air Jordan 1 Retro High OG', 'Air Jordan 1 Low', 'Air Jordan 3 Retro', 'Air Jordan 4 Retro', 'Air Jordan 11 Retro', 'Air Jordan 5 Retro', 'Air Jordan 6 Retro', 'Alphafly 3*', 'Vaporfly 3*', 'Pegasus 41*', 'Invincible 3*', 'Zoom Fly 6*', 'LeBron 20', 'LeBron 23', 'KD 17', 'KD 16', 'Ja 3', 'Sabrina 3', 'Book 2', 'GT Hustle 3', 'Air Max Dn', 'Shox TL', 'Air Max TL 2.5', 'V2K Run', 'Air Jordan 12 Retro', 'Air Jordan 13 Retro', 'Air Jordan 1 Mid', 'Air Force 1 Mid', 'Dunk High', 'Zoom Vomero 5', 'Air Max 97', 'Pegasus Premium*', 'Vomero 18*', 'Alphafly 3 Proto*']],
+  nike: [['Nike-', 'Air-Jordan-', 'Jordan-'], ['Kobe 6 Protro', 'Kobe 5 Protro', 'Kobe 8 Protro', 'Kobe 4 Protro', 'Kobe 3 Protro', 'LeBron 22', 'LeBron 21', 'KD 18', 'Book 1', 'Book 2', 'Ja 2', 'Sabrina 2', 'GT Cut 3', 'Air Force 1 Low', 'Dunk Low', 'Air Max 1', 'Air Max 90', 'Air Max 95', 'Air Max Plus', 'Vomero 5', 'P-6000', 'Cortez', 'Air Jordan 1 Retro High OG', 'Air Jordan 1 Low', 'Air Jordan 3 Retro', 'Air Jordan 11 Retro', 'Air Jordan 5 Retro', 'Air Jordan 6 Retro', 'Alphafly 3*', 'Vaporfly 3*', 'Pegasus 41*', 'Invincible 3*', 'Zoom Fly 6*', 'LeBron 20', 'LeBron 23', 'KD 17', 'KD 16', 'Ja 3', 'Sabrina 3', 'Book 2', 'GT Hustle 3', 'Air Max Dn', 'Shox TL', 'Air Max TL 2.5', 'V2K Run', 'Air Jordan 12 Retro', 'Air Jordan 13 Retro', 'Air Jordan 1 Mid', 'Air Force 1 Mid', 'Dunk High', 'Zoom Vomero 5', 'Air Max 97', 'Pegasus Premium*', 'Vomero 18*', 'Alphafly 3 Proto*', 'ACG Torre Mid Waterproof', 'ACG Zoom Gaiadome GTX', 'ACG Air Mada', 'ACG Mountain Fly 2 Low', 'Air Max Goadome', 'ACG Ultrafly Trail']],
   adidas: [['adidas-'], ['Samba OG', 'Gazelle Indoor', 'Gazelle', 'Campus 00s', 'Handball Spezial', 'Superstar', 'SL 72', 'Taekwondo', 'Forum Low', 'Yeezy Boost 350 V2', 'Yeezy Slide', 'Yeezy 700', 'Ultraboost 1.0*', 'Adizero Adios Pro 4*', 'Adizero Evo SL*', 'Adizero Boston 12*', 'AE 1', 'Anthony Edwards 1', 'Harden Vol 9', 'D.O.N. Issue 6', 'Samba XLG', 'Gazelle Bold', 'Superstar II', 'Adistar Cushion', 'Response CL', 'Spezial Handball', 'Country OG', 'Campus 80s', 'Adizero Takumi Sen 10*', 'Supernova Rise*']],
   'new-balance': [['New-Balance-'], ['9060', '2002R', '1906R', '990v6', '990v4', '530', '1000', '740', '327', '574', '204L', '1080v14*', 'FuelCell SC Elite v4*', 'FuelCell Rebel v4*', 'Fresh Foam X More v5*', 'Kawhi IV', 'TWO WXY v5', '480', '1906L', '9060 Ice', '1080v13*', '880v14*', '2010', '1000 Grey', '610', 'Made in USA 990v6', 'Made in UK 991v2']],
   asics: [['ASICS-', 'Asics-'], ['Gel-Kayano 14', 'Gel-1130', 'Gel-NYC', 'GT-2160', 'Gel-Quantum 360', 'Gel-Lyte III', 'Gel-NYC 2.0', 'Gel-Kahana 8', 'Novablast 5*', 'Superblast 2*', 'Metaspeed Sky Paris*', 'Gel-Nimbus 27*', 'Gel-Cumulus 27*', 'Gel-Venture 6', 'EX89', 'Gel-1130 RE', 'GT-2160 White', 'Gel-Kayano 12.1', 'Gel-Terrain', 'Gel-Sonoma 15-50', 'Gel-NYC Utility', 'Novablast 4*', 'Gel-Kayano 31*', 'Megablast*']],
@@ -36,6 +36,14 @@ const PLAN = {
   timberland: [['Timberland-'], ['6 Inch Premium Boot', '3-Eye Lug Handsewn Boat Shoe', 'Euro Hiker', '6 Inch Boot', 'Premium 6 Inch Waterproof Boot', 'Field Boot', 'Timberland x Supreme', 'Timberland x Louis Vuitton']],
   ugg: [['UGG-'], ['Classic Mini II', 'Classic Ultra Mini', 'Tasman Slipper', 'Tazz Slipper', 'Classic Mini Platform', 'Lowmel']],
   'golden-goose': [['Golden-Goose-'], ['Super-Star', 'Ball Star', 'Mid Star', 'Hi Star', 'Superstar', 'Ballstar', 'Stardan', 'Running Sole', 'Purestar']],
+  // niche runners and trail
+  hoka: [['Hoka-One-One-', 'HOKA-', 'Hoka-'], ['Clifton 9*', 'Clifton 10*', 'Bondi 8*', 'Mafate Speed 4*', 'Speedgoat 6*', 'Tor Ultra Hi', 'Mach 6*', 'Rocket X 2*', 'Kaha 2 GTX', 'Ora Recovery Slide']],
+  'on-running': [['On-', 'On-Running-'], ['Cloudmonster*', 'Cloudmonster 2*', 'Cloudtilt', 'Cloudsurfer*', 'Cloudnova', 'Cloud 6', 'Cloudboom Strike*', 'Cloudrunner 2*', 'Cloudaway']],
+  saucony: [['Saucony-'], ['Shadow 6000', 'ProGrid Omni 9', 'Grid Azura 2000', 'Jazz Original', 'Endorphin Pro 4*', 'Endorphin Speed 4*', 'Shadow 5000', 'Matrix']],
+  mizuno: [['Mizuno-'], ['Wave Prophecy', 'Wave Rider 10', 'Wave Rider 28*', 'Wave Rebellion Pro 2*', 'MXR', 'Wave Mujin TL']],
+  // -40° boots (Mongolian winter)
+  sorel: [['Sorel-'], ['Caribou', 'Caribou Boot', '1964 Pac Nylon', 'Joan of Arctic', 'Explorer Next Joan', 'Ona RMX Glacy', 'Buxton Lace']],
+  'the-north-face': [['The-North-Face-'], ['Nuptse Bootie', 'Nuptse Mule', 'ThermoBall Bootie', 'Chilkat V Lace', 'Nuptse Apres Bootie', 'Glenclyffe']],
   'maison-margiela': [['Maison-Margiela-'], ['Replica GAT', 'Tabi', 'Replica Low', 'Replica', 'Tabi Boot', 'Future High', 'Fusion']]
 };
 
@@ -84,7 +92,7 @@ for (const [brand, [prefixes, models]] of Object.entries(PLAN)) {
       const raw = base.split('-'), lastIdx = Math.max(...mw.map(w => raw.findIndex(x => norm(x) === w)));
       const colour = raw.slice(lastIdx + 1).join(' ').replace(/\b(W|Womens)\b/g, '').replace(/\s+/g, ' ').trim() || 'OG';
       const womens = /(^|-)(W|Womens)(-|$)/.test(base);
-      const res = await call('/api/admin/products', { method: 'POST', body: JSON.stringify({ brand_slug: brand, type: run ? 'runner' : (/Boot|Slipper|Slide|Mini|Tasman|Tazz/i.test(model) ? 'boot' : 'sneaker'), model: (womens ? 'WMNS ' : '') + model, colour, cny: Math.round(lineCny), sizes: [] }) });
+      const res = await call('/api/admin/products', { method: 'POST', body: JSON.stringify({ brand_slug: brand, type: run ? 'runner' : (/Boot|Slipper|Slide|Mini|Tasman|Tazz|Caribou|Pac|Arctic|Glacy|Buxton|Bootie|Mule|Chilkat|Glenclyffe|Gaiadome|Torre|Goadome/i.test(model) ? 'boot' : 'sneaker'), model: (womens ? 'WMNS ' : '') + model, colour, cny: Math.round(lineCny), sizes: [] }) });
       if (!res.id) { console.log('  create failed', base, JSON.stringify(res).slice(0, 100)); continue; }
       const photos = [1, 5, 10, 19, 28].map(n => frame(base, n));
       await dbm.db.run('UPDATE products SET photo=?, photos=?, photo_src=? WHERE id=?', [photos[0], JSON.stringify(photos), 'https://stockx.com/' + base.toLowerCase(), res.id]);

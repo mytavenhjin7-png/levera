@@ -21,7 +21,10 @@
     "db:export": "node --no-warnings tools/export-db.mjs",
     "deploy": "firebase deploy --project levera-mn",
     "deploy:site": "firebase deploy --only hosting --project levera-mn",
-    "deploy:server": "firebase deploy --only functions --project levera-mn"
+    "deploy:server": "firebase deploy --only functions --project levera-mn",
+    "arctic": "node --no-warnings tools/add-arctic.mjs",
+    "build:static": "node tools/build-static.mjs",
+    "deploy:vercel": "node tools/build-static.mjs && npx vercel deploy dist --prod"
   },
   "devDependencies": {
     "playwright": "1.49.1",
