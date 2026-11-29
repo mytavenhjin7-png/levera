@@ -82,8 +82,11 @@
         fragBlock(t) +
         '<dl class="pdp-facts">' +
           row(t.p_origin, esc(p.brand) + (br ? ' · ' + esc(LV.lang === 'mn' ? br.city_mn : br.city_en) : '')) +
+          (p.line && p.cat !== 'fragrance' ? row(t.p_model, esc(p.line)) : '') +
           row(t.p_cat, esc(LV.typeLabel(p.type))) +
           (colour ? row(t.p_colour, esc(colour)) : '') +
+          (p.sizes.length > 1 ? row(t.p_sizes, esc(p.sizes[0] + ' – ' + p.sizes[p.sizes.length - 1]) + (p.cat === 'footwear' ? ' EU' : '')) : '') +
+          row(t.p_cond, t.p_cond_v) +
           row(t.p_eta, t.p_eta_v) +
         '</dl>' +
       '</div>';
