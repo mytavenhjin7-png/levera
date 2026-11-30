@@ -36,6 +36,15 @@ const PLAN = {
   timberland: [['Timberland-'], ['6 Inch Premium Boot', '3-Eye Lug Handsewn Boat Shoe', 'Euro Hiker', '6 Inch Boot', 'Premium 6 Inch Waterproof Boot', 'Field Boot', 'Timberland x Supreme', 'Timberland x Louis Vuitton']],
   ugg: [['UGG-'], ['Classic Mini II', 'Classic Ultra Mini', 'Tasman Slipper', 'Tazz Slipper', 'Classic Mini Platform', 'Lowmel']],
   'golden-goose': [['Golden-Goose-'], ['Super-Star', 'Ball Star', 'Mid Star', 'Hi Star', 'Superstar', 'Ballstar', 'Stardan', 'Running Sole', 'Purestar']],
+  // niche (owner: more niche products)
+  birkenstock: [['Birkenstock-'], ['Boston Suede', 'Boston Shearling', 'Arizona', 'London', 'Zermatt', 'Tokio']],
+  clarks: [['Clarks-'], ['Wallabee', 'Wallabee Boot', 'Desert Boot', 'Desert Trek']],
+  'rick-owens': [['Rick-Owens-'], ['Geobasket', 'Ramones', 'DRKSHDW Ramones', 'Jumbo Lace', 'Turbowpn', 'Geth Runner']],
+  'maison-mihara-yasuhiro': [['Maison-Mihara-Yasuhiro-', 'Mihara-Yasuhiro-'], ['Blakey', 'Peterson', 'Hank', 'Wayne']],
+  karhu: [['Karhu-'], ['Fusion 2.0', 'Synchron Classic', 'Mestari', 'Legacy 96', 'Aria 95']],
+  diadora: [['Diadora-'], ['N9000', 'B.Elite', 'V7000', 'Mythos', 'Heritage']],
+  merrell: [['Merrell-'], ['1TRL Hydro Moc', 'Moab 3', 'Agility Peak 5', 'Jungle Moc', 'Hydro Runner']],
+  veja: [['Veja-'], ['V-10', 'Campo', 'Esplar', 'V-90', 'Rio Branco']],
   // niche runners and trail
   hoka: [['Hoka-One-One-', 'HOKA-', 'Hoka-'], ['Clifton 9*', 'Clifton 10*', 'Bondi 8*', 'Mafate Speed 4*', 'Speedgoat 6*', 'Tor Ultra Hi', 'Mach 6*', 'Rocket X 2*', 'Kaha 2 GTX', 'Ora Recovery Slide']],
   'on-running': [['On-', 'On-Running-'], ['Cloudmonster*', 'Cloudmonster 2*', 'Cloudtilt', 'Cloudsurfer*', 'Cloudnova', 'Cloud 6', 'Cloudboom Strike*', 'Cloudrunner 2*', 'Cloudaway']],
@@ -105,7 +114,7 @@ for (const [brand, [prefixes, models]] of Object.entries(PLAN)) {
       const raw = base.split('-'), lastIdx = Math.max(...mw.map(w => raw.findIndex(x => norm(x) === w)));
       const colour = raw.slice(lastIdx + 1).join(' ').replace(/\b(W|Womens)\b/g, '').replace(/\s+/g, ' ').trim() || 'OG';
       const womens = /(^|-)(W|Womens)(-|$)/.test(base);
-      const res = await call('/api/admin/products', { method: 'POST', body: JSON.stringify({ brand_slug: brand, type: run ? 'runner' : (/Boot|Slipper|Slide|Mini|Tasman|Tazz|Caribou|Pac|Arctic|Glacy|Buxton|Bootie|Mule|Chilkat|Glenclyffe|Gaiadome|Torre|Goadome/i.test(model) ? 'boot' : 'sneaker'), model: (womens ? 'WMNS ' : '') + model, colour, cny: Math.round(lineCny), sizes: [] }) });
+      const res = await call('/api/admin/products', { method: 'POST', body: JSON.stringify({ brand_slug: brand, type: run ? 'runner' : (/Boot|Slipper|Slide|Mini|Tasman|Boston|Arizona|Zermatt|Tokio|Clog|Moc|Wallabee Boot|Desert|Tazz|Caribou|Pac|Arctic|Glacy|Buxton|Bootie|Mule|Chilkat|Glenclyffe|Gaiadome|Torre|Goadome/i.test(model) ? 'boot' : 'sneaker'), model: (womens ? 'WMNS ' : '') + model, colour, cny: Math.round(lineCny), sizes: [] }) });
       if (!res.id) { console.log('  create failed', base, JSON.stringify(res).slice(0, 100)); continue; }
       const photos = [1, 5, 10, 19, 28].map(n => frame(base, n));
       await dbm.db.run('UPDATE products SET photo=?, photos=?, photo_src=? WHERE id=?', [photos[0], JSON.stringify(photos), 'https://stockx.com/' + base.toLowerCase(), res.id]);
