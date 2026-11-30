@@ -57,8 +57,24 @@
     [/parka|chateau|langford|wyndham|carson|maya 70|grenoble|beamz|bugaboot|chilkat|titan pass|ultra warm/i, -30],
     [/nuptse|down|puffer|cyclone|chilliwack|ecrins|maya|cuvellier|crofton|atom heavy|thorium|tazz|classic|ultra mini|6 inch|premium boot/i, -20]
   ];
+  // OFFICIAL temperature ratings published by the makers (boots: comfort rating on the box/listing;
+  // Canada Goose: its Thermal Experience Index lower bound). Only these get a badge and a scale; everything
+  // else still sorts into the winter page by its type, but shows no number.
+  const OFFICIAL = [
+    [/baffin.*(impact|apex)/i, -100, 'Baffin'], [/sorel.*caribou/i, -40, 'Sorel'], [/sorel.*1964 pac/i, -40, 'Sorel'],
+    [/sorel.*joan of arctic/i, -32, 'Sorel'], [/sorel.*buxton/i, -32, 'Sorel'],
+    [/salomon.*toundra pro/i, -40, 'Salomon'], [/the-north-face.*chilkat v 400/i, -40, 'The North Face'],
+    [/columbia.*bugaboot/i, -32, 'Columbia'], [/columbia.*fairbanks/i, -32, 'Columbia'],
+    [/ugg.*butte/i, -32, 'UGG'], [/ugg.*adirondack/i, -32, 'UGG'],
+    [/canada-goose.*(snow mantra|expedition)/i, -30, 'Canada Goose TEI 5'],
+    [/canada-goose.*(langford|chateau|wyndham)/i, -30, 'Canada Goose TEI 4'],
+    [/canada-goose.*(trillium|chilliwack)/i, -25, 'Canada Goose TEI 3'], [/canada-goose.*crofton/i, -20, 'Canada Goose TEI 2']
+  ];
+  LV.officialWarmth = p => { if (!p) return null; const k = p.b + ' ' + (p.line || '') + ' ' + (p.en || ''); for (const [re, to, src] of OFFICIAL) if (re.test(k)) return { to, src }; return null; };
   LV.warmth = p => {
     if (!p) return null;
+    const off = LV.officialWarmth(p);
+    if (off) return { to: off.to, kind: p.type === 'boot' ? 'boot' : 'outer', official: true, src: off.src };
     const name = (p.line || '') + ' ' + (p.en || ''), type = p.type;
     const cold = ['puffer', 'coat'].includes(type) || (type === 'boot') || (type === 'jacket' && /arcteryx|the-north-face|columbia|canada-goose|moncler/.test(p.b));
     if (!cold && !['beanie', 'scarf'].includes(type)) return null;
@@ -173,7 +189,7 @@
       $('.bx-insp-btn', fr).addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); inspect(pid); });
     }
     const w = LV.warmth(p), info = $('.pdp-incl');
-    if (w && info && !$('.bx-warm-pdp')) info.insertAdjacentHTML('afterend', '<div class="bx-warm-pdp"><span class="mono">' + esc(t('warm')) + '</span>' + thermo(w) + '<small>' + esc(t('warm_note')) + '</small></div>');
+    if (w && w.official && info && !$('.bx-warm-pdp')) info.insertAdjacentHTML('afterend', '<div class="bx-warm-pdp"><span class="mono">' + esc(t('warm')) + '</span>' + thermo(w) + '<small>' + esc((mn() ? 'Үйлдвэрлэгчийн албан ёсны үнэлгээ: ' : 'Manufacturer rating: ') + w.src) + '</small></div>');
     if (w && !$('#bxLook')) look(p);
   }
   function look(p) {
@@ -201,7 +217,7 @@
       c.dataset.bx = '1';
       const id = c.dataset.id, p = LV.byId.get(id), fr = c.querySelector('.frame'); if (!p || !fr) return;
       const w = LV.warmth(p);
-      if (w && w.to != null && w.to <= -20) fr.insertAdjacentHTML('beforeend', '<span class="bx-chip-w">' + w.to + '°C</span>');
+      if (w && w.official) fr.insertAdjacentHTML('beforeend', '<span class="bx-chip-w" title="' + esc(w.src) + '">' + w.to + '°C</span>');   // only a maker's own rating
       return;   // cards stay clean: the 360° lives on the product page (owner's request)
       const base = LV.spinOf(id); if (!base) return;
       c.classList.add('bx-has360');

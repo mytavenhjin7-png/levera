@@ -53,6 +53,7 @@
   const step = dir => { const b = document.querySelector(dir > 0 ? '.g-next' : '.g-prev'); if (b) b.click(); };
   // mark the frame once the gallery renders (it re-renders on language change)
   new MutationObserver(() => {
+    return;   // owner: no 3D tilt on plain photos; only real 360° sets turn (mountSpin below)
     const f = frame(); if (!f || f.dataset.v3d || isFrag()) return;
     f.dataset.v3d = '1'; f.classList.add('v3d');
     if (f.querySelectorAll(':scope > img').length > 1) f.insertAdjacentHTML('beforeend', '<span class="v3d-tag" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>3D · ' + ((window.LV && LV.lang === 'en') ? 'drag to turn' : 'чирж эргүүлэх') + '</span><i class="v3d-floor" aria-hidden="true"></i>');
