@@ -60,7 +60,9 @@ try {
     if (done[k] && !lineArg) continue;
     n++;
     const p0 = ps[0], name = p0.line.replace(/\b(EDP|EDT)\b/g, m => (m === 'EDP' ? 'Eau de Parfum' : 'Eau de Toilette'));
-    const urls = await yandex(p0.brand + ' ' + name + ' perfume aesthetic');
+    let urls = [];
+    try { urls = await yandex(p0.brand + ' ' + name + ' perfume aesthetic'); }
+    catch (e) { if (/captcha/.test(e.message)) throw e; await wait(5000); continue; }   // a slow answer: skip this one, retry it next run
     const kept = [];
     for (const u of urls) {
       if (kept.length >= 2) break;
