@@ -24,7 +24,8 @@
     "deploy:server": "firebase deploy --only functions --project levera-mn",
     "arctic": "node --no-warnings tools/add-arctic.mjs",
     "build:static": "node tools/build-static.mjs",
-    "deploy:vercel": "node tools/build-static.mjs && npx vercel deploy dist --prod"
+    "deploy:vercel": "npx vercel deploy --prod --yes --archive=tgz",
+    "db:push": "node --no-warnings tools/db-push.mjs"
   },
   "devDependencies": {
     "playwright": "1.49.1",

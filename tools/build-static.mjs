@@ -1,6 +1,6 @@
 // LEVERA — build the public site into dist/ for static hosting (Vercel, Netlify, any CDN).
 //   npm run build:static          → dist/ (pages, css, js, assets, product photos; no server, tools or data)
-//   npx vercel deploy dist --prod → publish it (once: npx vercel login)
+//   git push → Vercel builds and publishes automatically (or: npm run deploy:vercel)
 // Run the exports first so the catalogue and galleries are current:
 //   node tools/export-gallery.mjs && node tools/export-db.mjs && node tools/seo.mjs
 import { cpSync, rmSync, mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
@@ -15,6 +15,6 @@ for (const f of top) cpSync(join(ROOT, f), join(OUT, f));
 for (const d of ['css', 'js', 'assets', 'uploads']) if (existsSync(join(ROOT, d))) cpSync(join(ROOT, d), join(OUT, d), { recursive: true, filter: s => !/[\\/]uploads[\\/]live([\\/]|$)/.test(s) });
 // Vercel settings: plain static files, the usual cache headers
 const vc = JSON.parse(readFileSync(join(ROOT, 'vercel.json'), 'utf8'));
-writeFileSync(join(OUT, 'vercel.json'), JSON.stringify({ ...vc, framework: null, buildCommand: null, outputDirectory: '.' }, null, 1));
+// (Vercel reads the root vercel.json: it builds this folder and serves api/index.mjs beside it)
 const size = p => { const s = statSync(p); return s.isDirectory() ? readdirSync(p).reduce((a, f) => a + size(join(p, f)), 0) : s.size; };
 console.log('dist/ ready:', top.length, 'pages,', Math.round(size(OUT) / 1048576), 'MB');

@@ -34,9 +34,12 @@ try { mkdirSync(UPLOADS, { recursive: true }); } catch {}
 
 // admin token: ADMIN_TOKEN in server/.env, otherwise generated once into data/admin-token.txt
 const tokenFile = join(ROOT, 'data', 'admin-token.txt');
-mkdirSync(dirname(tokenFile), { recursive: true });
 let ADMIN_TOKEN = process.env.ADMIN_TOKEN || (existsSync(tokenFile) ? readFileSync(tokenFile, 'utf8').trim() : '');
-if (!ADMIN_TOKEN) { ADMIN_TOKEN = randomBytes(18).toString('base64url'); writeFileSync(tokenFile, ADMIN_TOKEN + '\n'); }
+if (!ADMIN_TOKEN) {
+  ADMIN_TOKEN = randomBytes(18).toString('base64url');
+  // serverless hosts (Vercel) have a read-only disk: there ADMIN_TOKEN must come from the project settings
+  try { mkdirSync(dirname(tokenFile), { recursive: true }); writeFileSync(tokenFile, ADMIN_TOKEN + '\n'); } catch { console.warn('ADMIN_TOKEN not set: admin is locked until it is.'); }
+}
 
 const seeded = await seed();
 if (seeded.seeded) console.log(`Seeded ${seeded.products} products.`);
@@ -765,7 +768,7 @@ export async function handle(req, res) {
   }
 }
 const server = http.createServer(handle);
-if (!process.env.LEVERA_FUNCTION) server.listen(PORT, () => {
+if (!process.env.LEVERA_FUNCTION && !process.env.VERCEL) server.listen(PORT, () => {
   console.log(`LEVERA on http://localhost:${PORT}  ·  admin: http://localhost:${PORT}/admin.html`);
   console.log(`Database: ${DB_LABEL}`);
   console.log(`Admin token: ${process.env.ADMIN_TOKEN ? '(from ADMIN_TOKEN in .env)' : ADMIN_TOKEN + '  (saved in data/admin-token.txt)'}`);

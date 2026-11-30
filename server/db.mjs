@@ -293,7 +293,8 @@ export async function applySeed() {
     .replace(/^INSERT INTO `reviews`/gm, 'INSERT IGNORE INTO `reviews`');
   await db.run("UPDATE products SET active=0 WHERE price_source<>'manual'");
   const mysql = (await import('mysql2/promise')).default;
-  const c = await mysql.createConnection({ host: MYSQL.host, port: MYSQL.port, user: MYSQL.user, password: MYSQL.password, database: MYSQL.database, charset: 'utf8mb4', multipleStatements: true });
+  const tls = /^(1|true|required)$/i.test(env.MYSQL_SSL || '') || /ssl(-mode)?=(true|required)/i.test(url?.search || '');
+  const c = await mysql.createConnection({ host: MYSQL.host, port: MYSQL.port, user: MYSQL.user, password: MYSQL.password, database: MYSQL.database, charset: 'utf8mb4', multipleStatements: true, ...(tls ? { ssl: { minVersion: 'TLSv1.2', rejectUnauthorized: true } } : {}) });
   try { await c.query(sql); } finally { await c.end(); }
   return { products: (await db.get('SELECT COUNT(*) n FROM products WHERE active=1')).n, brands: (await db.get('SELECT COUNT(*) n FROM brands')).n };
 }

@@ -1,5 +1,18 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm install --omit=dev --no-audit --no-fund",
+  "buildCommand": "node tools/build-static.mjs",
+  "outputDirectory": "dist",
   "cleanUrls": false,
+  "functions": {
+    "api/index.mjs": { "maxDuration": 60, "memory": 1024, "includeFiles": "{server/**,data/levera-seed.sql}" }
+  },
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "/api" },
+    { "source": "/sitemap.xml", "destination": "/api" },
+    { "source": "/uploads/live/:path*", "destination": "/api" }
+  ],
   "headers": [
     { "source": "/uploads/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] },
     { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] },
