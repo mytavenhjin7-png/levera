@@ -202,6 +202,7 @@
       const id = c.dataset.id, p = LV.byId.get(id), fr = c.querySelector('.frame'); if (!p || !fr) return;
       const w = LV.warmth(p);
       if (w && w.to != null && w.to <= -20) fr.insertAdjacentHTML('beforeend', '<span class="bx-chip-w">' + w.to + '°C</span>');
+      return;   // cards stay clean: the 360° lives on the product page (owner's request)
       const base = LV.spinOf(id); if (!base) return;
       c.classList.add('bx-has360');
       fr.insertAdjacentHTML('beforeend', '<button type="button" class="bx-chip-360" aria-label="' + esc(t('inspect')) + '">360°</button>');
@@ -256,7 +257,7 @@
   /* ---------- 7. nav link ---------- */
   function navLink() {
     const nav = $('.nav-links'); if (!nav || $('.bx-nav-w', nav)) return;
-    nav.insertAdjacentHTML('afterbegin', '<a href="winter.html" class="bx-nav-w"' + (/winter\.html/.test(location.pathname) ? ' aria-current="page"' : '') + '>−40°C</a>');
+    nav.insertAdjacentHTML('afterbegin', '<a href="winter.html" class="bx-nav-w"' + (/winter\.html/.test(location.pathname) ? ' aria-current="page"' : '') + '>−40°C</a><a href="ski.html" class="bx-nav-w bx-nav-ski"' + (/ski.html/.test(location.pathname) ? ' aria-current="page"' : '') + '>' + (mn() ? 'Цана' : 'Ski') + '</a>');
   }
 
   /* ---------- 8. welcome sign-up (once, after a while or on exit intent; never during checkout) ---------- */

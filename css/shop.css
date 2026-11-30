@@ -468,8 +468,9 @@ html.lb-on{overflow:hidden}
 .rail-sec{border-top:1px solid var(--line)}
 .prail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;scrollbar-width:thin}
 .prail > div{scroll-snap-align:start;min-width:0}
-@media (min-width:1100px){.prail{grid-auto-columns:calc((100% - 54px) / 4)}}
-@media (max-width:620px){.prail{grid-auto-columns:62%}}
+@media (min-width:1100px){.prail{grid-auto-columns:calc((100% - 72px) / 5)}}
+@media (min-width:1500px){.prail{grid-auto-columns:calc((100% - 90px) / 6)}}
+@media (max-width:620px){.prail{grid-auto-columns:44%;gap:12px}}
 /* the reveal animation (motion.js) only knows the main grid's cards: rail cards are always visible */
 .io .rail-sec .card:not(.in){opacity:1;transform:none}
 /* six menu links fit on one line */
@@ -632,7 +633,7 @@ html.lb-on{overflow:hidden}
 .bc-mark{margin:0;line-height:0}
 .bc-img{display:block;max-width:min(520px,78vw);max-height:clamp(70px,13vh,130px);width:auto;height:auto;object-fit:contain}
 .bc-img.mono{filter:brightness(0) invert(1)}
-.bc-img.col{background:#fff;padding:18px 26px;border-radius:14px;box-sizing:content-box;max-height:clamp(56px,10vh,96px)}
+.bc-img.col{filter:drop-shadow(0 4px 24px rgba(0,0,0,.45));max-height:clamp(70px,13vh,130px)}
 .bc-word{font:400 clamp(48px,8vw,104px)/1 var(--display);letter-spacing:-.02em;color:#fff}
 .bc-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .bc-pill{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 20px;border-radius:999px;border:1px solid rgba(237,232,222,.28);background:transparent;color:#EDE8DE;font:600 12px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background .25s,border-color .25s,color .25s}
@@ -659,4 +660,5 @@ html.lb-on{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.bc-cover{animation:none}}
 @media (max-width:640px){.bc-band.has-cover{min-height:380px}}
 .bc-band.has-cover .bc-img{max-height:clamp(84px,16vh,160px);max-width:min(600px,80vw)}
-.bc-band.has-cover .bc-img.col{max-height:clamp(60px,11vh,110px)}
+.bc-band.has-cover .bc-img.col{max-height:clamp(84px,16vh,160px)}
+.bc-cover{background-position:center 28%}
